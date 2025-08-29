@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebXR Science Fair Experience</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #333;
+        }
+        
+        #info-panel {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 300px;
+            z-index: 100;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        #info-panel h2 {
+            margin-top: 0;
+            color: #3498db;
+        }
+        
+        #info-panel p {
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+        
+        .button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 0;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .button:hover {
+            background: #2980b9;
+        }
+        
+        #project-selector {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .project-btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .project-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+        
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+        }
+        
+        #start-screen h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        #start-screen p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        #start-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        #start-button:hover {
+            background: #2980b9;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen">
+        <h1>WebXR Science Fair Experience</h1>
+        <p>Explore interactive science projects in augmented reality. View robotics, Micro:bit creations, and web applications in your environment.</p>
+        <p>Point your camera at a flat surface to place the exhibits.</p>
+        <button id="start-button">Start AR Experience</button>
+    </div>
+
+    <div id="info-panel" class="hidden">
+        <h2 id="project-title">Science Fair Project</h2>
+        <p id="project-description">Select a project to view information about it.</p>
+        <div id="project-interaction"></div>
+    </div>
+
+    <div id="project-selector" class="hidden">
+        <button class="project-btn" data-project="robot">Robotics</button>
+        <button class="project-btn" data-project="microbit">Micro:bit</button>
+        <button class="project-btn" data-project="website">Web App</button>
+    </div>
+
+    <a-scene embedded arjs="sourceType: webcam; detectionMode: mono_and_matrix; matrixCodeType: 3x3;" 
+             renderer="logarithmicDepthBuffer: true;" vr-mode-ui="enabled: false">
+        
+        <!-- Marker for the exhibition area -->
+        <a-marker type="barcode" value="0">
+            <a-entity id="exhibition-area" position="0 0 0">
+                <!-- Robot Project -->
+                <a-entity id="robot-project" class="project" position="-1.5 0 0" scale="0.5 0.5 0.5" visible="false">
+                    <a-box position="0 0.5 0" width="0.8" height="1" depth="0.8" color="#E74C3C">
+                        <a-cylinder position="0.4 0.4 0.4" radius="0.1" height="0.2" color="#7F8C8D" rotation="0 0 90"></a-cylinder>
+                        <a-cylinder position="-0.4 0.4 0.4" radius="0.1" height="0.2" color="#7F8C8D" rotation="0 0 90"></a-cylinder>
+                        <a-cylinder position="0.4 0.4 -0.4" radius="0.1" height="0.2" color="#7F8C8D" rotation="0 0 90"></a-cylinder>
+                        <a-cylinder position="-0.4 0.4 -0.4" radius="0.1" height="0.2" color="#7F8C8D" rotation="0 0 90"></a-cylinder>
+                    </a-box>
+                    <a-text value="Robotics Project" align="center" position="0 1.5 0" color="#FFF" width="5"></a-text>
+                </a-entity>
+                
+                <!-- Micro:bit Project -->
+                <a-entity id="microbit-project" class="project" position="0 0 0" scale="0.5 0.5 0.5" visible="false">
+                    <a-box position="0 0.1 0" width="1" height="0.1" depth="0.8" color="#2C3E50">
+                        <a-circle position="-0.3 0.1 0.2" radius="0.05" color="#E74C3C" segments="8"></a-circle>
+                        <a-circle position="0 0.1 0.2" radius="0.05" color="#2ECC71" segments="8"></a-circle>
+                        <a-circle position="0.3 0.1 0.2" radius="0.05" color="#3498DB" segments="8"></a-circle>
+                        <a-circle position="-0.3 0.1 -0.2" radius="0.05" color="#F1C40F" segments="8"></a-circle>
+                        <a-circle position="0 0.1 -0.2" radius="0.05" color="#9B59B6" segments="8"></a-circle>
+                    </a-box>
+                    <a-text value="Micro:bit Project" align="center" position="0 0.8 0" color="#FFF" width="5"></a-text>
+                </a-entity>
+                
+                <!-- Website Project -->
+                <a-entity id="website-project" class="project" position="1.5 0 0" scale="0.5 0.5 0.5" visible="false">
+                    <a-box position="0 0.5 0" width="1.2" height="1" depth="0.1" color="#34495E">
+                        <a-plane position="0 0 0.06" width="1" height="0.8" color="#ECF0F1">
+                            <a-text value="Web App" align="center" position="0 0 0.01" color="#2C3E50" width="1.2"></a-text>
+                        </a-plane>
+                    </a-box>
+                    <a-text value="Web Application" align="center" position="0 1.2 0" color="#FFF" width="5"></a-text>
+                </a-entity>
+            </a-entity>
+        </a-marker>
+        
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const startScreen = document.getElementById('start-screen');
+            const startButton = document.getElementById('start-button');
+            const infoPanel = document.getElementById('info-panel');
+            const projectSelector = document.getElementById('project-selector');
+            const projectTitle = document.getElementById('project-title');
+            const projectDescription = document.getElementById('project-description');
+            const projectInteraction = document.getElementById('project-interaction');
+            
+            const projects = {
+                robot: {
+                    title: "Autonomous Robot",
+                    description: "This robot uses sensors to navigate environments and avoid obstacles. It features an Arduino microcontroller, ultrasonic sensors, and servo motors.",
+                    interaction: "<button class='button' onclick='animateRobot()'>Demo Movement</button>"
+                },
+                microbit: {
+                    title: "Micro:bit Weather Station",
+                    description: "This Micro:bit project measures temperature, humidity, and air pressure. It can display data on its LED matrix or transmit it wirelessly.",
+                    interaction: "<button class='button' onclick='simulateData()'>Simulate Data</button><div id='microbit-data' style='margin-top: 10px;'></div>"
+                },
+                website: {
+                    title: "Interactive Science Platform",
+                    description: "A web application that visualizes scientific concepts through interactive simulations. Built with Three.js for 3D graphics and WebXR for AR/VR experiences.",
+                    interaction: "<button class='button' onclick='showSimulation()'>Run Simulation</button>"
+                }
+            };
+            
+            let currentProject = null;
+            
+            // Start the experience
+            startButton.addEventListener('click', function() {
+                startScreen.classList.add('hidden');
+                infoPanel.classList.remove('hidden');
+                projectSelector.classList.remove('hidden');
+                
+                // Show the first project by default
+                showProject('robot');
+            });
+            
+            // Project selection buttons
+            document.querySelectorAll('.project-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const project = this.getAttribute('data-project');
+                    showProject(project);
+                });
+            });
+            
+            // Show a specific project
+            function showProject(projectId) {
+                // Hide all projects
+                document.querySelectorAll('.project').forEach(project => {
+                    project.setAttribute('visible', 'false');
+                });
+                
+                // Show the selected project
+                const projectElement = document.getElementById(projectId + '-project');
+                if (projectElement) {
+                    projectElement.setAttribute('visible', 'true');
+                }
+                
+                // Update info panel
+                if (projects[projectId]) {
+                    currentProject = projectId;
+                    projectTitle.textContent = projects[projectId].title;
+                    projectDescription.textContent = projects[projectId].description;
+                    projectInteraction.innerHTML = projects[projectId].interaction;
+                }
+            }
+            
+            // Initially show the first project
+            if (startScreen.classList.contains('hidden')) {
+                showProject('robot');
+            }
+        });
+        
+        // Animation functions for interaction
+        function animateRobot() {
+            const robot = document.getElementById('robot-project');
+            robot.setAttribute('animation', 'property: rotation; to: 0 360 0; dur: 2000; easing: linear;');
+            
+            setTimeout(() => {
+                robot.removeAttribute('animation');
+            }, 2000);
+        }
+        
+        function simulateData() {
+            const dataDiv = document.getElementById('microbit-data');
+            const temp = (Math.random() * 10 + 20).toFixed(1);
+            const humidity = (Math.random() * 20 + 50).toFixed(1);
+            
+            dataDiv.innerHTML = `
+                <p>Temperature: ${temp}°C</p>
+                <p>Humidity: ${humidity}%</p>
+            `;
+        }
+        
+        function showSimulation() {
+            alert("Starting interactive simulation... This would load a more complex WebXR experience in a full implementation.");
+        }
+    </script>
+</body>
+</html>
